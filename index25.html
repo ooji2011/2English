@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار الاستماع المتنوع</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f1f5f9;margin:0;padding-bottom:45px;color:#0f172a}
+.hdr{position:sticky;top:0;background:#fff;border-bottom:1px solid #cbd5e1;padding:10px;z-index:10}
+.plr{direction:ltr;background:#0f172a;color:#fff;padding:8px 12px;border-radius:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.plr button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer}
+.plr .sp{background:#1e293b;font-size:12px}.plr .sp.on{background:#2563eb}
+.plr input{flex:1;min-width:85px}
+.wrap{max-width:820px;margin:16px auto;padding:0 12px}
+.card{direction:ltr;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:12px}
+.ok{border-color:#16a34a;background:#f0fdf4}.bad{border-color:#dc2626;background:#fef2f2}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e0f2fe;color:#0369a1;margin-bottom:6px}
+.opt{display:flex;gap:8px;padding:7px;border:1px solid #cbd5e1;border-radius:6px;margin-top:6px;cursor:pointer}
+.inp,.sel{width:100%;padding:9px;border:1px solid #94a3b8;border-radius:6px;margin-top:8px;font-size:15px;background:#fff}
+.exp{display:none;margin-top:8px;padding:8px;background:#f8fafc;border-left:3px solid #2563eb;font-size:14px}
+.btn{background:#16a34a;color:#fff;border:0;border-radius:8px;padding:12px 22px;font-weight:700;cursor:pointer}
+.btn2{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+#res{display:none;background:#0f172a;color:#fff;padding:16px;border-radius:10px;text-align:center;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-weight:700">
+    <span>🎧 اختبار الاستماع التفاعلي</span>
+    <span id="mode" style="font-size:12px;color:#0369a1">التصحيح العادي</span>
+  </div>
+  <div class="plr">
+    <button id="play" type="button">Play</button>
+    <span id="tm" style="font-family:monospace;font-size:13px">00:00</span>
+    <input id="bar" type="range" min="0" max="100" value="0" step="0.1">
+    <button class="sp" data-r="0.75" type="button">0.75x</button>
+    <button class="sp on" data-r="1" type="button">1x</button>
+    <button class="sp" data-r="1.25" type="button">1.25x</button>
+    <audio id="aud" preload="metadata"></audio>
+  </div>
+</div>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <button id="gen" class="btn2" type="button">اختبار جديد (10 أسئلة)</button>
+    <span id="st" style="font-size:13px;color:#475569"></span>
+  </div>
+  <div id="res"></div>
+  <div id="list"></div>
+  <div style="text-align:center;margin-top:16px"><button id="sub" class="btn" type="button">تسليم الاختبار</button></div>
+</div>
+<script>
+const AUDIO_URL = "25.mp3"; // ضع رابط ملف الصوت هنا
+const GEMINI_API_KEY = "AQ.Ab8RN6LHdvy7WM4nb_r3m4tZ1Am3qKeHsMnjl8jKlKb7z_mTkw"; // ضع مفتاح API هنا لتفعيل التصحيح بالذكاء الاصطناعي
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const TEXT = `Speaker A (0:02): Listen to the lecture on safety. Take notes and then answer the questions. Speaker B (0:08): Thanks for coming to our Safety Tips seminar today. This short class will give you important tips and tools for maintaining your personal safety. One of the easiest and most important things you can do to prevent yourself from being mugged is to keep valuables out of sight. Expensive watches, rings, and necklaces make you an easy mark. They are like an invitation to a mugger. I recommend leaving these things at home to prevent them from being nabbed. However, if you must wear them, make sure that they are covered by your clothing until you arrive at your destination. I had been wearing an expensive watch earlier in the day. I took it off before leaving home. Whenever possible, travel with at least one other person. When a person is walking down a street on their own, They are more likely to become a target. Another extremely important and basic way of staying safe is to stay alert. Always remain aware of your surroundings and don't let your guard down. While I walked here today, I was taking constant, quick glances around. This gives you the chance to recognize people or situations around you that are potentially unsafe. If you feel unsafe, quickly walk to a well populated area. And if necessary, get help. Whenever you can, avoid unfamiliar locations. If you must travel through an area you aren't familiar with, become familiar with it. Before I came here today, I had never been to this part of town. So before I left my house, I mapped out the route to get here. I also made sure to find out the location of the local police station. You might also consider taking a self defense class. I took a self defense class last year, and as a result, I feel more confident about my ability to protect myself. In fact, while I was taking the class, someone actually tried to mug me. I say tried because, thanks to the class, he didn't succeed.`;
+
+const TERMS = ["valuables", "mugger", "alert", "unfamiliar", "police station", "self defense"];
+
+const BANK = [
+  {type:"mcq", q:"What is the main purpose of Speaker B's seminar?", o:["Personal safety tips","Selling jewelry","City buses","Cooking"], ans:"Personal safety tips", exp:"The talk gives tips and tools for maintaining personal safety."},
+  {type:"mcq", q:"What is one of the easiest ways to prevent being mugged?", o:["Keep valuables out of sight","Walk with eyes closed","Carry extra cash","Stay indoors"], ans:"Keep valuables out of sight", exp:"Keeping valuables out of sight prevents mugging."},
+  {type:"mcq", q:"What did Speaker B do before leaving home today?", o:["Mapped route and found police station","Bought a car","Called a friend","Booked a room"], ans:"Mapped route and found police station", exp:"Before leaving home, Speaker B mapped the route and located the police station."},
+  {type:"tf", q:"Speaker B recommends leaving expensive watches, rings, and necklaces at home.", ans:"True", exp:"Speaker B recommends leaving them at home so they are not nabbed."},
+  {type:"tf", q:"Walking down a street alone makes a person less likely to become a target.", ans:"False", exp:"Walking alone actually makes a person more likely to become a target."},
+  {type:"tf", q:"The mugger succeeded in robbing Speaker B during the self-defense class.", ans:"False", exp:"Thanks to the self-defense class, the mugger did not succeed."},
+  {type:"fill", q:"If you must wear valuables, cover them with your ______ until you arrive.", ans:"clothing", exp:"Speaker B says to cover them with your clothing until arriving at your destination."},
+  {type:"fill", q:"If you feel unsafe, quickly walk to a well ______ area.", ans:"populated", exp:"Speaker B advises quickly walking to a well-populated area."},
+  {type:"fill", q:"Speaker B took a self-defense class last ______.", ans:"year", exp:"Speaker B states: 'I took a self defense class last year.'"},
+  {type:"term", q:"Choose the right term: Expensive watches, rings, and necklaces are examples of ______.", ans:"valuables", exp:"'Valuables' refers to precious items like expensive jewelry."},
+  {type:"term", q:"Choose the right term: Always stay ______ and don't let your guard down.", ans:"alert", exp:"Staying 'alert' means remaining aware of your surroundings."},
+  {type:"term", q:"Choose the right term: Avoid ______ locations whenever possible.", ans:"unfamiliar", exp:"'Unfamiliar' describes places you do not know well."}
+];
+
+let qs = [], done = false;
+const aud = document.getElementById("aud");
+if (AUDIO_URL) aud.src = AUDIO_URL;
+const fmt = s => !s||isNaN(s) ? "00:00" : `${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+document.getElementById("play").onclick = e => {
+  if (aud.paused) { aud.play().catch(()=>{}); e.target.textContent="Pause"; }
+  else { aud.pause(); e.target.textContent="Play"; }
+};
+aud.ontimeupdate = () => {
+  document.getElementById("tm").textContent = `${fmt(aud.currentTime)} / ${fmt(aud.duration)}`;
+  if (aud.duration) document.getElementById("bar").value = (aud.currentTime/aud.duration)*100;
+};
+document.getElementById("bar").oninput = e => { if (aud.duration) aud.currentTime = (e.target.value/100)*aud.duration; };
+document.querySelectorAll(".sp").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".sp").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); aud.playbackRate = +b.dataset.r;
+});
+
+const labels = {mcq:"اختيارات (MCQ)", tf:"صح وخطأ (True / False)", fill:"املأ الفراغ (Fill Blank)", term:"نزّل المصطلح (Term)"};
+
+function draw10(){
+  const a=[...BANK];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a.slice(0,10);
+}
+
+function load(){
+  done=false; document.getElementById("res").style.display="none";
+  document.getElementById("sub").disabled=false;
+  document.getElementById("mode").textContent = GEMINI_API_KEY.trim() ? "تصحيح Gemini AI" : "التصحيح العادي";
+  qs = draw10();
+  const list = document.getElementById("list"); list.innerHTML = "";
+  qs.forEach((item,i)=>{
+    let body = "";
+    if(item.type==="mcq"){
+      body = item.o.map(op=>`<label class="opt"><input type="radio" name="q${i}" value="${op}"><span>${op}</span></label>`).join("");
+    }else if(item.type==="tf"){
+      body = ["True","False"].map(op=>`<label class="opt"><input type="radio" name="q${i}" value="${op}"><span>${op}</span></label>`).join("");
+    }else if(item.type==="fill"){
+      body = `<input class="inp" id="in${i}" type="text" placeholder="Type missing word...">`;
+    }else{
+      body = `<select class="sel" id="in${i}"><option value="">-- نزّل المصطلح --</option>` +
+        TERMS.map(t=>`<option value="${t}">${t}</option>`).join("") + `</select>`;
+    }
+    const d = document.createElement("div"); d.className="card"; d.id="c"+i;
+    d.innerHTML = `<span class="tag">${labels[item.type]}</span><div><b>Q${i+1}. ${item.q}</b></div>${body}<div class="exp" id="e${i}"></div>`;
+    list.appendChild(d);
+  });
+}
+
+function getUserAns(i){
+  const item = qs[i];
+  if(item.type==="mcq" || item.type==="tf"){
+    const s = document.querySelector(`input[name="q${i}"]:checked`);
+    return s ? s.value.trim() : "";
+  }
+  const el = document.getElementById("in"+i);
+  return el ? el.value.trim() : "";
+}
+
+async function aiGrade(u){
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY.trim()}`;
+  const p = `Grade this listening quiz using the transcript.\nTranscript:\n${TEXT}\nItems:\n${JSON.stringify(qs.map((x,i)=>({i,type:x.type,q:x.q,user:u[i],ref:x.ans})))}\nReturn JSON array of 10 objects: {"correct":true/false,"answer":"...","explanation":"..."}`;
+  const r = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json"}})});
+  if(!r.ok) throw 0;
+  const j = await r.json();
+  const arr = JSON.parse((j?.candidates?.[0]?.content?.parts?.[0]?.text||"").replace(/```json|```/g,"").trim());
+  if(!Array.isArray(arr)||arr.length!==qs.length) throw 0;
+  return arr;
+}
+
+document.getElementById("sub").onclick = async () => {
+  if(done) return;
+  const u = [];
+  for(let i=0;i<qs.length;i++){
+    const val = getUserAns(i);
+    if(!val) return alert("أجب عن جميع الأسئلة العشرة أولاً.");
+    u.push(val);
+  }
+  done=true; document.getElementById("sub").disabled=true;
+  document.getElementById("st").textContent = "جاري التصحيح...";
+  let graded = null;
+  if(GEMINI_API_KEY.trim()){
+    try{ graded = await aiGrade(u); }
+    catch(_){ document.getElementById("mode").textContent = "التصحيح العادي (احتياطي)"; }
+  }
+  if(!graded){
+    graded = qs.map((x,i)=>({
+      correct: u[i].toLowerCase() === x.ans.toLowerCase(),
+      answer: x.ans,
+      explanation: x.exp
+    }));
+  }
+  document.getElementById("st").textContent = "";
+
+  let sc=0;
+  graded.forEach((g,i)=>{
+    const ok = typeof g.correct==="boolean" ? g.correct : (u[i].toLowerCase()===String(g.answer||qs[i].ans).toLowerCase());
+    if(ok) sc++;
+    const c=document.getElementById("c"+i), e=document.getElementById("e"+i);
+    c.classList.add(ok?"ok":"bad"); e.style.display="block";
+    const corr = g.answer || qs[i].ans;
+    e.innerHTML = `<b>${ok?"Correct":"Incorrect"}</b> — Answer: <b>${corr}</b><br>${g.explanation||qs[i].exp}`;
+  });
+  const res = document.getElementById("res");
+  res.style.display="block";
+  res.innerHTML = `<div style="font-size:28px;font-weight:800;color:#38bdf8">${sc} / 10 (${sc*10}%)</div><div>${sc>=7?"ممتاز جداً!":"راجع الشروحات وأعد المحاولة."}</div>`;
+  res.scrollIntoView({behavior:"smooth"});
+};
+
+document.getElementById("gen").onclick = load;
+load();
+</script>
+</body>
+</html>
