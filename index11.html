@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار استماع تفاعلي</title>
+  <style>
+    :root { --p:#2563eb; --bg:#f8fafc; --c:#fff; --t:#0f172a; --m:#64748b; --b:#e2e8f0; --ok:#16a34a; --okb:#f0fdf4; --er:#dc2626; --erb:#fef2f2; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:45px;line-height:1.6}
+    .bar{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid var(--b);padding:10px}
+    .in{max-width:780px;margin:auto;display:flex;flex-direction:column;gap:8px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:.9rem}
+    .ctrl{display:flex;align-items:center;gap:8px;direction:ltr}
+    .play{width:36px;height:36px;border-radius:50%;border:0;background:var(--p);color:#fff;cursor:pointer}
+    .sp{border:1px solid var(--b);background:#f1f5f9;padding:3px 7px;border-radius:6px;cursor:pointer;font-size:.8rem}
+    .sp.on{background:var(--p);color:#fff;border-color:var(--p)}
+    #seek{flex:1} .tm{font-family:monospace;font-size:.8rem}
+    .wrap{max-width:780px;margin:18px auto 0;padding:0 12px}
+    .card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:16px;margin-bottom:14px}
+    .guide{background:#eff6ff;border-color:#bfdbfe}
+    .guide ul{padding-right:20px;margin-top:6px;font-size:.9rem;color:#1e3a8a}
+    .guide li{margin-bottom:4px}
+    .badge{padding:5px 11px;border-radius:99px;color:#fff;font-size:.8rem;font-weight:700}
+    .ai{background:#6d28d9} .bk{background:#0284c7}
+    .btn{border:1px solid var(--b);background:#fff;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:.85rem}
+    .btn.pri{background:var(--p);color:#fff;border-color:var(--p)}
+    .btn.full{width:100%;max-width:360px;padding:12px;font-size:1rem}
+    #res{display:none;text-align:center;border:2px solid var(--p)} #res.show{display:block}
+    .sc{font-size:1.8rem;font-weight:800;color:var(--p)}
+    .q.ok{border:2px solid var(--ok)} .q.er{border:2px solid var(--er)}
+    .qt,.opts{direction:ltr;text-align:left} .qt{font-weight:700;margin-bottom:10px}
+    .opts{display:flex;flex-direction:column;gap:7px}
+    .op{border:1.5px solid var(--b);border-radius:8px;padding:9px 12px;cursor:pointer;background:#fff}
+    .op.sel{border-color:var(--p);background:#eff6ff;font-weight:600}
+    .op.ok{border-color:var(--ok)!important;background:var(--okb)!important;color:#14532d;font-weight:700}
+    .op.er{border-color:var(--er)!important;background:var(--erb)!important;color:#7f1d1d}
+    .exp{margin-top:10px;padding:11px;border-radius:8px;background:#f8fafc;border-right:4px solid var(--p);font-size:.9rem}
+    .exp.ok{background:var(--okb);border-right-color:var(--ok)} .exp.er{background:var(--erb);border-right-color:var(--er)}
+    .ar-exp{margin-top:6px;color:#1e293b}
+    .ft{text-align:center;margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+    #ld{display:none;text-align:center;padding:20px;font-weight:700;color:var(--p)} #ld.show{display:block}
+  </style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <div class="row"><span>🎧 اختبار الاستماع</span><div class="ctrl"><button type="button" class="sp" data-s="0.75">0.75x</button><button type="button" class="sp on" data-s="1">1x</button><button type="button" class="sp" data-s="1.25">1.25x</button></div></div>
+  <div class="ctrl"><button type="button" id="play" class="play">▶</button><span id="cur" class="tm">00:00</span><input type="range" id="seek" min="0" max="100" value="0" step="0.1"/><span id="dur" class="tm">00:00</span></div>
+</div><audio id="aud" preload="metadata"></audio></header>
+<main class="wrap">
+<section class="card guide">
+  <h2 style="font-size:1.05rem;color:#1d4ed8">💡 شرح طريقة الحل:</h2>
+  <ul>
+    <li>شغّل المقطع الصوتي من الأعلى، ويمكنك إبطاؤه إلى <b>0.75x</b> أو تسريعه إلى <b>1.25x</b> حسب راحتك.</li>
+    <li>أجب عن <b>10 أسئلة</b> باللغة الإنجليزية دون ظهور التصحيح أثناء الحل.</li>
+    <li>بعد إنهاء جميع الأسئلة اضغط <b>تسليم الاختبار</b> لعرض درجتك والشرح التفصيلي <b>بالعربية</b> أسفل كل سؤال.</li>
+    <li>يمكنك الضغط على <b>اختبار جديد</b> لتوليد أسئلة مختلفة، أو التبديل بين وضع <b>Gemini AI</b> و<b>بنك الأسئلة</b>.</li>
+  </ul>
+</section>
+<section class="card"><div class="row" style="margin-bottom:10px"><div><h1 style="font-size:1.2rem">اختبار استماع (10 أسئلة)</h1><p style="color:var(--m);font-size:.85rem">أجب ثم اضغط تسليم الاختبار.</p></div><span id="bdg" class="badge bk">بنك الأسئلة</span></div><div class="row"><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="nw" class="btn">🔄 اختبار جديد</button><button type="button" id="sw" class="btn">⚡ Gemini AI</button></div><span id="cnt" style="color:var(--m);font-size:.85rem;font-weight:700">المجاب: 0 / 10</span></div></section>
+<section id="res" class="card"><div id="sc" class="sc">0 / 10</div><h2 id="ev" style="margin:6px 0"></h2><button type="button" id="rt1" class="btn pri">🔄 إعادة بأسئلة جديدة</button></section>
+<div id="ld">⏳ جاري المعالجة...</div>
+<form id="frm"><div id="qs"></div><div class="ft"><div id="wr" style="color:var(--er);font-weight:700;display:none">⚠️ أجب عن كل الأسئلة.</div><button type="submit" id="sub" class="btn pri full">تسليم الاختبار (Submit Quiz)</button><button type="button" id="rt2" class="btn pri full" style="display:none">🔄 إعادة بأسئلة جديدة</button></div></form></main>
+<script>
+const AUDIO_URL="11 (online-audio-converter.com).mp3";
+const GEMINI_API_KEY="AQ.Ab8RN6LHdvy7WM4nb_r3m4tZ1Am3qKeHsMnjl8jKlKb7z_mTkw";
+const TRANSCRIPT_TEXT=`Speaker A (0:00): Michael, I want to talk with you.
+Speaker B (0:02): About what, Dad?
+Speaker A (0:04): How many minutes do you think you've used on your cell phone so far this month?
+Speaker B (0:09): I don't know. Maybe 300?
+Speaker A (0:13): Try 950. I checked our account. We pay $79 for 900 minutes. You've used up the whole family's minutes, and we're only halfway through the month.
+Speaker B (0:26): No. Really?
+Speaker A (0:29): Yes, really. And did you know that we pay 40 cents a minute for every minute over our plan? That adds up fast. The extra 50 minutes you have used so far will cost $20.
+Speaker B (0:43): Wow. Sorry, Dad. I'll cut back on my calls.
+Speaker A (0:49): Sorry isn't enough. You're 17 years old. You need to start contributing some money towards the cell phone bill.
+Speaker B (0:57): Ah, Dad. How much?
+Speaker A (1:01): Since there are three people in the family, I think you should pay a third of the bill. And if you use more minutes than we have in our plan, you'll have to pay the extra charges.
+Speaker B (1:13): Okay, I guess that's fair.
+Speaker A (1:17): What are you doing?
+Speaker B (1:18): Calling my friend Tom. I have to tell him about this.`;
+const QUESTION_BANK=[
+{question:"How many minutes did Michael guess?",options:["Maybe 300","950","900","50"],correctIndex:0,explanation:"خمّن مايكل في الثانية 0:09 أنه استخدم نحو 300 دقيقة فقط."},
+{question:"How many minutes had Michael used?",options:["300","950","900","400"],correctIndex:1,explanation:"أوضح الأب بعد مراجعة الحساب أن مايكل استخدم فعلاً 950 دقيقة."},
+{question:"How much does the 900-minute plan cost?",options:["$20","$40","$79","$95"],correctIndex:2,explanation:"تدفع العائلة 79 دولاراً مقابل باقة 900 دقيقة."},
+{question:"How far into the month are they?",options:["Halfway through","End of month","First day","Quarter way"],correctIndex:0,explanation:"ذكر الأب أنهم لم يتجاوزوا منتصف الشهر بعد (halfway through the month)."},
+{question:"How much is each extra minute?",options:["20 cents","40 cents","79 cents","10 cents"],correctIndex:1,explanation:"تُحسب كل دقيقة إضافية تتجاوز الباقة بـ 40 سنتاً."},
+{question:"How much do the 50 extra minutes cost?",options:["$10","$79","$20","$40"],correctIndex:2,explanation:"50 دقيقة إضافية × 0.40 دولار = 20 دولاراً."},
+{question:"How old is Michael?",options:["15","16","17","18"],correctIndex:2,explanation:"قال الأب لمايكل صراحةً إن عمره 17 عاماً."},
+{question:"What share of the bill does Dad suggest?",options:["Half","A third","Quarter","All"],correctIndex:1,explanation:"لأن عدد أفراد العائلة ثلاثة، اقترح الأب أن يدفع مايكل ثلث الفاتورة."},
+{question:"Who pays extra charges over the plan?",options:["Michael","Dad","Tom","Carrier"],correctIndex:0,explanation:"أكد الأب أن مايكل سيتحمل رسوم الدقائق الإضافية إذا تجاوز الباقة."},
+{question:"Who does Michael call at the end?",options:["Dad","Mom","Friend Tom","Support"],correctIndex:2,explanation:"في نهاية المحادثة قال مايكل إنه يتصل بصديقه توم ليخبره بما حدث."},
+{question:"Why wasn't 'Sorry' enough for Dad?",options:["Michael is 17 and should help pay","Phone broke","It was late","Tom was there"],correctIndex:0,explanation:"رأى الأب أن الاعتذار لا يكفي لأن مايكل بعمر 17 ويجب أن يساهم في الفاتورة."},
+{question:"What does 'cut back on calls' mean?",options:["Make fewer calls","Cancel plan","Call more","Change number"],correctIndex:0,explanation:"تعني تقليل عدد المكالمات أو مدتها."},
+{question:"How many people are in the family?",options:["Two","Three","Four","Five"],correctIndex:1,explanation:"ذكر الأب أن عدد أفراد العائلة ثلاثة أشخاص."},
+{question:"How many extra minutes were used?",options:["300","900","50","950"],correctIndex:2,explanation:"الفرق بين 950 دقيقة مستخدمة و900 دقيقة في الباقة هو 50 دقيقة إضافية."},
+{question:"How did Michael accept the payment rule?",options:["Said it's fair","Refused angrily","Cried","Hung up"],correctIndex:0,explanation:"وافق مايكل بقوله إن هذا عادل (that's fair)."},
+{question:"What did Dad check first?",options:["Phone account","Wallet","Weather","Tom's phone"],correctIndex:0,explanation:"تحقق الأب من حساب الهاتف (checked our account) قبل الحديث مع مايكل."}
+];
+const MODEL="gemini-2.5-flash";let qs=[],ans={},done=false,ai=false;
+const aud=document.getElementById("aud"),play=document.getElementById("play"),seek=document.getElementById("seek"),cur=document.getElementById("cur"),dur=document.getElementById("dur"),bdg=document.getElementById("bdg"),sw=document.getElementById("sw"),cnt=document.getElementById("cnt"),qsBox=document.getElementById("qs"),ld=document.getElementById("ld"),res=document.getElementById("res"),sub=document.getElementById("sub"),rt1=document.getElementById("rt1"),rt2=document.getElementById("rt2"),wr=document.getElementById("wr");
+const hasK=()=>GEMINI_API_KEY&&GEMINI_API_KEY.trim().length>10;
+const fmt=s=>isNaN(s)?"00:00":`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+aud.src=AUDIO_URL;
+play.onclick=()=>{if(aud.paused){aud.play().catch(()=>{});play.textContent="❚❚";}else{aud.pause();play.textContent="▶";}};
+aud.onloadedmetadata=()=>{dur.textContent=fmt(aud.duration);seek.max=aud.duration||100;};
+aud.ontimeupdate=()=>{seek.value=aud.currentTime;cur.textContent=fmt(aud.currentTime);};
+aud.onended=()=>{play.textContent="▶";};
+seek.oninput=()=>{aud.currentTime=seek.value;};
+document.querySelectorAll(".sp").forEach(b=>b.onclick=()=>{aud.playbackRate=+b.dataset.s;document.querySelectorAll(".sp").forEach(x=>x.classList.remove("on"));b.classList.add("on");});
+function sync(){bdg.className="badge "+(ai?"ai":"bk");bdg.textContent=ai?"Gemini AI":"بنك الأسئلة";sw.textContent=ai?"📚 بنك الأسئلة":"⚡ Gemini AI";}
+function pick10(){return [...QUESTION_BANK].sort(()=>Math.random()-0.5).slice(0,10);}
+async function gem(prompt){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY.trim())}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json"}})});
+  if(!r.ok)throw new Error();
+  const d=await r.json();
+  return JSON.parse((d?.candidates?.[0]?.content?.parts?.[0]?.text||"").replace(/```json|```/gi,"").trim());
+}
+async function start(wantAi){
+  done=false;ans={};res.classList.remove("show");wr.style.display="none";sub.style.display="inline-block";rt2.style.display="none";cnt.textContent="المجاب: 0 / 10";qsBox.innerHTML="";
+  if(wantAi&&hasK()){ai=true;sync();ld.classList.add("show");
+    try{const g=await gem(`Generate 10 new English MCQs from this transcript:\n${TRANSCRIPT_TEXT}\nWrite the explanation in clear Arabic referencing the transcript.\nReturn JSON array of 10: {question,options:[4],correctIndex:0..3,explanation}`);if(!Array.isArray(g)||g.length<10)throw 0;qs=g.slice(0,10);}
+    catch{ai=false;sync();qs=pick10();}finally{ld.classList.remove("show");}
+  }else{ai=false;sync();qs=pick10();}
+  draw();
+}
+function draw(){
+  qsBox.innerHTML="";const L=["A","B","C","D"];
+  qs.forEach((q,i)=>{
+    const c=document.createElement("div");c.className="card q";c.id=`q${i}`;
+    c.innerHTML=`<div class="qt">Q${i+1}. ${q.question}</div><div class="opts" id="o${i}"></div>`;
+    const ob=c.querySelector(`#o${i}`);
+    q.options.forEach((op,j)=>{
+      const d=document.createElement("div");d.className="op";d.id=`op${i}_${j}`;d.textContent=`${L[j]}) ${op}`;
+      d.onclick=()=>{if(done)return;ans[i]=j;wr.style.display="none";for(let k=0;k<4;k++)document.getElementById(`op${i}_${k}`).classList.toggle("sel",k===j);cnt.textContent=`المجاب: ${Object.keys(ans).length} / ${qs.length}`;};
+      ob.appendChild(d);
+    });
+    qsBox.appendChild(c);
+  });
+}
+document.getElementById("frm").onsubmit=async e=>{
+  e.preventDefault();if(done)return;
+  if(Object.keys(ans).length<qs.length){wr.style.display="block";return;}
+  done=true;let gr=null;
+  if(ai&&hasK()){ld.classList.add("show");
+    try{gr=await gem(`Grade these answers against the transcript:\n${TRANSCRIPT_TEXT}\nWrite every explanation in clear Arabic explaining why the correct choice is right based on the transcript.\n${JSON.stringify(qs.map((q,i)=>({i,q:q.question,options:q.options,correctIndex:q.correctIndex,userIndex:ans[i]})))}\nReturn JSON array of 10: {correctIndex:0..3,explanation}`);}
+    catch{ai=false;sync();}finally{ld.classList.remove("show");}
+  }
+  let sc=0;const L=["A","B","C","D"];
+  qs.forEach((q,i)=>{
+    const u=ans[i],c=(gr&&gr[i]&&typeof gr[i].correctIndex==="number")?gr[i].correctIndex:q.correctIndex,ex=(gr&&gr[i]&&gr[i].explanation)?gr[i].explanation:q.explanation,ok=u===c;
+    if(ok)sc++;
+    document.getElementById(`q${i}`).classList.add(ok?"ok":"er");
+    for(let j=0;j<4;j++){const el=document.getElementById(`op${i}_${j}`);el.classList.remove("sel");if(j===c)el.classList.add("ok");else if(j===u&&!ok)el.classList.add("er");}
+    const bx=document.createElement("div");bx.className=`exp ${ok?"ok":"er"}`;
+    bx.innerHTML=`<div><b>${ok?"✅ صحيح":"❌ خطأ"}</b> — إجابتك: <b>${L[u]}</b> ${!ok?`| الصحيحة: <b style="color:var(--ok)">${L[c]}</b>`:""}</div><div class="ar-exp"><b>الشرح:</b> ${ex}</div>`;
+    document.getElementById(`q${i}`).appendChild(bx);
+  });
+  document.getElementById("sc").textContent=`${sc} / ${qs.length} (${Math.round(sc/qs.length*100)}%)`;
+  document.getElementById("ev").textContent=sc>=8?"ممتاز جداً!":sc>=5?"جيد جداً!":"راجع المحادثة وحاول مجدداً.";
+  res.classList.add("show");sub.style.display="none";rt2.style.display="inline-block";window.scrollTo({top:0,behavior:"smooth"});
+};
+const rst=()=>{start(ai);window.scrollTo({top:0,behavior:"smooth"});};
+document.getElementById("nw").onclick=rst;rt1.onclick=rst;rt2.onclick=rst;
+sw.onclick=()=>{if(!ai&&!hasK()){alert("أضف GEMINI_API_KEY أولاً.");return;}start(!ai);};
+start(hasK());
+</script>
+</body>
+</html>
