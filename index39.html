@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Listening Quiz | اختبار الاستماع التفاعلي</title>
+    <!-- Google Fonts: Inter for English & Cairo for Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #0f172a;
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #86efac;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fca5a5;
+            --ai-badge-bg: #f3e8ff;
+            --ai-badge-text: #7e22ce;
+            --fallback-badge-bg: #fef3c7;
+            --fallback-badge-text: #b45309;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.08);
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        .ar-text {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+
+        /* Sticky Audio Header */
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md);
+            padding: 14px 20px;
+        }
+
+        .header-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .app-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .app-title span.ar-sub {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Mode Indicator Badge */
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .mode-badge.ai-mode {
+            background-color: var(--ai-badge-bg);
+            color: var(--ai-badge-text);
+            border: 1px solid #d8b4fe;
+        }
+
+        .mode-badge.fallback-mode {
+            background-color: var(--fallback-badge-bg);
+            color: var(--fallback-badge-text);
+            border: 1px solid #fcd34d;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: currentColor;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        /* Custom Audio Player */
+        .audio-player-box {
+            background: var(--secondary);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .play-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, background 0.2s ease;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+
+        .play-btn:hover {
+            background: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+        .play-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .progress-wrapper {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #cbd5e1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"].seek-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #334155;
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"].seek-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].seek-bar::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .speed-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #1e293b;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 9px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .speed-btn:hover {
+            color: #ffffff;
+        }
+
+        .speed-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Main Content Container */
+        .main-container {
+            max-width: 900px;
+            margin: 26px auto 0;
+            padding: 0 20px;
+        }
+
+        /* Action Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .instructions-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .instructions-box strong {
+            font-size: 1rem;
+            color: var(--secondary);
+        }
+
+        .instructions-box span {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: var(--primary);
+            border: 1.5px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading State */
+        .loader-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 50px 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid var(--primary-light);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Score Banner */
+        .score-banner {
+            display: none;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 4px solid #38bdf8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .score-number {
+            font-size: 1.65rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .score-percent {
+            font-size: 0.9rem;
+            color: #bae6fd;
+            font-weight: 600;
+        }
+
+        .score-feedback-ar {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #f8fafc;
+        }
+
+        .score-feedback-en {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+        }
+
+        /* Question Cards */
+        .questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1.5px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: border-color 0.25s ease;
+        }
+
+        .question-card.card-correct {
+            border-color: var(--success-border);
+            background-color: #fcfffd;
+        }
+
+        .question-card.card-wrong {
+            border-color: var(--danger-border);
+            background-color: #fffcfc;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .q-num {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .q-text {
+            font-size: 1.06rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            background: #ffffff;
+            position: relative;
+        }
+
+        .option-label:hover:not(.disabled-opt) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .option-label input[type="radio"] {
+            accent-color: var(--primary);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .option-letter {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            min-width: 22px;
+        }
+
+        .option-text {
+            font-size: 0.98rem;
+            color: var(--text-main);
+            flex: 1;
+        }
+
+        /* Post-submission option styling */
+        .option-label.opt-correct-answer {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .option-label.opt-wrong-selected {
+            background-color: var(--danger-bg) !important;
+            border-color: var(--danger) !important;
+            color: #7f1d1d;
+        }
+
+        .option-label.disabled-opt {
+            cursor: default;
+        }
+
+        /* Explanation Box (Hidden until submitted) */
+        .explanation-box {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 0.94rem;
+            border-left: 4px solid;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .explanation-box.exp-correct {
+            background-color: var(--success-bg);
+            border-left-color: var(--success);
+            color: #14532d;
+        }
+
+        .explanation-box.exp-wrong {
+            background-color: var(--danger-bg);
+            border-left-color: var(--danger);
+            color: #7f1d1d;
+        }
+
+        .exp-status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 700;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .exp-correct-line {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #0f172a;
+        }
+
+        .exp-detail {
+            color: #334155;
+            line-height: 1.55;
+        }
+
+        /* Bottom Controls */
+        .bottom-actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit {
+            padding: 14px 34px;
+            font-size: 1.05rem;
+            border-radius: 12px;
+        }
+
+        .validation-alert {
+            display: none;
+            background: #fffbeb;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-top: 16px;
+            text-align: center;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 600px) {
+            .sticky-header {
+                padding: 10px 14px;
+            }
+            .app-title h1 {
+                font-size: 1rem;
+            }
+            .audio-player-box {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+            .speed-controls {
+                width: 100%;
+                justify-content: center;
+            }
+            .question-card {
+                padding: 18px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Header with Custom Audio Player & Mode Indicator -->
+    <header class="sticky-header">
+        <div class="header-container">
+            <div class="top-bar">
+                <div class="app-title">
+                    <h1>🎧 English Listening Lab</h1>
+                    <span class="ar-sub">| اختبار الاستماع التفاعلي</span>
+                </div>
+                <div id="modeBadge" class="mode-badge fallback-mode">
+                    <span class="pulse-dot"></span>
+                    <span id="modeBadgeText">جاري التحميل...</span>
+                </div>
+            </div>
+
+            <!-- Custom Audio Player -->
+            <div class="audio-player-box">
+                <audio id="audioElement" preload="metadata"></audio>
+                
+                <button id="playPauseBtn" class="play-btn" title="Play / Pause" aria-label="Play or Pause Audio">
+                    <!-- Play Icon -->
+                    <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <!-- Pause Icon (Hidden by default) -->
+                    <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+
+                <div class="progress-wrapper">
+                    <input type="range" id="seekBar" class="seek-bar" value="0" min="0" max="100" step="0.1">
+                    <div class="time-display">
+                        <span id="currentTime">0:00</span>
+                        <span style="font-family: 'Cairo', sans-serif; font-size: 0.75rem; color: #94a3b8;">مشغل الصوت التفاعلي</span>
+                        <span id="totalDuration">0:00</span>
+                    </div>
+                </div>
+
+                <div class="speed-controls" role="group" aria-label="Playback Speed">
+                    <button type="button" class="speed-btn" data-speed="0.75">0.75x</button>
+                    <button type="button" class="speed-btn active" data-speed="1">1x</button>
+                    <button type="button" class="speed-btn" data-speed="1.25">1.25x</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Quiz Workspace -->
+    <main class="main-container">
+        
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="instructions-box">
+                <strong>Listen carefully and answer the 10 questions below.</strong>
+                <span>استمع إلى المقطع الصوتي بعناية ثم اختر الإجابة الصحيحة لكل سؤال.</span>
+            </div>
+            <button id="newQuestionsBtn" type="button" class="btn btn-outline">
+                <span>🔄</span>
+                <span class="ar-text">أسئلة جديدة</span>
+            </button>
+        </div>
+
+        <!-- Score Result Banner (Hidden until submission) -->
+        <section id="scoreBanner" class="score-banner" aria-live="polite">
+            <div class="score-circle">
+                <span id="scoreFraction" class="score-number">0 / 10</span>
+                <span id="scorePercentage" class="score-percent">0%</span>
+            </div>
+            <div id="scoreMessageAr" class="score-feedback-ar"></div>
+            <div id="scoreMessageEn" class="score-feedback-en"></div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loaderBox" class="loader-container">
+            <div class="spinner"></div>
+            <p class="ar-text" id="loaderText" style="font-weight: 700; color: var(--secondary); font-size: 1.05rem;">
+                جاري إعداد 10 أسئلة جديدة...
+            </p>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">
+                Preparing your interactive listening assessment...
+            </p>
+        </div>
+
+        <!-- Questions Form -->
+        <form id="quizForm">
+            <div id="questionsContainer" class="questions-list"></div>
+
+            <div id="validationAlert" class="validation-alert">
+                ⚠️ يرجى الإجابة على جميع الأسئلة العشرة قبل تسليم الاختبار!
+            </div>
+
+            <div class="bottom-actions">
+                <button id="submitQuizBtn" type="submit" class="btn btn-primary btn-submit">
+                    <span>✅</span>
+                    <span class="ar-text">تسليم الاختبار (Submit Quiz)</span>
+                </button>
+                <button id="retryQuizBtn" type="button" class="btn btn-outline btn-submit" style="display: none;">
+                    <span>🔁</span>
+                    <span class="ar-text">إعادة الاختبار بـ 10 أسئلة جديدة</span>
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        /* =========================================================================
+           1. إعدادات التطبيق المباشرة (يمكنك تعديل القيم التالية بسهولة)
+           ========================================================================= */
+
+        // ضع هنا الرابط المباشر لملف الصوت (MP3 / WAV / OGG) أو المسار المحلي للملف
+        const AUDIO_URL = "39.mp3";
+
+        // ضع هنا مفتاح Gemini API الخاص بك (اتركه فارغاً "" لتشغيل البنك الاحتياطي تلقائياً)
+        const GEMINI_API_KEY = "AQ.Ab8RN6LHdvy7WM4nb_r3m4tZ1Am3qKeHsMnjl8jKlKb7z_mTkw";
+
+        // نص المحادثة الإنجليزية الكامل الذي يعتمد عليه الذكاء الاصطناعي في توليد الأسئلة والتصحيح
+        const TRANSCRIPT_TEXT = `Speaker A (0:02): 5. Listening. Listen to the experienced traveler talk about what to pack for a backpacking trip through Europe. Tick the items he recommends bringing.
+
+Speaker B (0:16): The most important rule of thumb when packing a backpack is to pack light. You may think it's a good idea now to pack that pair of expensive boots and your smartphone, but later you will undoubtedly find yourself wishing you hadn't brought these things. One common backpacking tip is to pack everything you think you need and then take out half of what you've packed. In addition to items you obviously must bring, like toiletries and a few changes of clothing, don't forget to pack essential items such as a light rain jacket, a fast drying towel, and some first aid equipment. It's important to pack some bandages. However, just pack two or three bandages, not a whole box. Tweezers also come in handy for everything from removing ticks to taking out splinters. It's also a very good idea to throw a couple of trash bags in your backpack for dirty laundry, wet items, or garbage. Aside from what you should pack, it's also quite important to consider where you should pack each item. Nothing is quite so frustrating as having to dig through your backpack to retrieve an item that is buried at the very bottom. Keep items which you will need to access often, such as your sunglasses, your water bottle, and your guidebook, in an easily accessible front compartment. And one final thought. You know that expensive watch your parents bought you for graduation? Leave it at home. The same thing goes for all expensive jewelry and equipment. Unfortunately, things have a way of getting lost, stolen, or broken when you're backpacking. So only take items you won't be horrified or heartbroken to lose.`;
+
+        // مصفوفة البنك الاحتياطي (تحتوي على 25 سؤالاً نموذجياً مستخرجاً بدقة من المحادثة أعلاه)
+        // correctIndex: 0 = A, 1 = B, 2 = C, 3 = D
+        const FALLBACK_QUESTIONS = [
+            {
+                question: "What is the topic of the experienced traveler's talk?",
+                options: [
+                    "Booking cheap hotels in Europe",
+                    "What to pack for a backpacking trip through Europe",
+                    "How to travel across Europe by train",
+                    "Learning European languages before traveling"
+                ],
+                correctIndex: 1,
+                explanation: "Speaker A introduces the listening task by stating that the experienced traveler talks about what to pack for a backpacking trip through Europe."
+            },
+            {
+                question: "According to the speaker, what is the single most important rule of thumb when packing a backpack?",
+                options: [
+                    "Pack for every possible weather condition",
+                    "Buy the largest backpack available",
+                    "Pack light",
+                    "Bring backup electronics"
+                ],
+                correctIndex: 2,
+                explanation: "Speaker B explicitly opens his advice with: 'The most important rule of thumb when packing a backpack is to pack light.'"
+            },
+            {
+                question: "Which two items does the speaker warn you will later wish you hadn't brought?",
+                options: [
+                    "Sunglasses and a guidebook",
+                    "Expensive boots and your smartphone",
+                    "Trash bags and tweezers",
+                    "Toiletries and a rain jacket"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker says you might think it's a good idea to pack 'that pair of expensive boots and your smartphone,' but later you will wish you hadn't brought them."
+            },
+            {
+                question: "What common backpacking tip does the speaker mention regarding the amount of items you pack?",
+                options: [
+                    "Pack everything you think you need, then take out half of it",
+                    "Pack twice as many clothes as you think you need",
+                    "Only pack items that weigh less than one kilogram",
+                    "Weigh your bag three times before leaving home"
+                ],
+                correctIndex: 0,
+                explanation: "Speaker B shares a well-known backpacking tip: 'pack everything you think you need and then take out half of what you've packed.'"
+            },
+            {
+                question: "Which items does the speaker describe as things you 'obviously must bring'?",
+                options: [
+                    "A camera and extra batteries",
+                    "Toiletries and a few changes of clothing",
+                    "Hiking poles and a sleeping bag",
+                    "Snacks and a portable stove"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker refers to 'items you obviously must bring, like toiletries and a few changes of clothing.'"
+            },
+            {
+                question: "What kind of rain gear does the speaker recommend packing?",
+                options: [
+                    "A heavy waterproof winter coat",
+                    "A large golf umbrella",
+                    "A light rain jacket",
+                    "Waterproof trousers"
+                ],
+                correctIndex: 2,
+                explanation: "The speaker lists 'a light rain jacket' among the essential items not to forget."
+            },
+            {
+                question: "What specific type of towel does the speaker suggest bringing?",
+                options: [
+                    "A thick cotton beach towel",
+                    "A fast drying towel",
+                    "Disposable paper towels",
+                    "Two large bath towels"
+                ],
+                correctIndex: 1,
+                explanation: "Along with a light rain jacket and first aid equipment, the speaker recommends packing 'a fast drying towel.'"
+            },
+            {
+                question: "How many bandages does the speaker advise you to pack?",
+                options: [
+                    "A whole box of bandages",
+                    "At least twenty bandages",
+                    "Only two or three bandages",
+                    "None, because you can buy them anywhere"
+                ],
+                correctIndex: 2,
+                explanation: "The speaker specifically advises: 'just pack two or three bandages, not a whole box.'"
+            },
+            {
+                question: "Why does the speaker say tweezers come in handy during a trip?",
+                options: [
+                    "For repairing broken zippers",
+                    "For removing ticks and taking out splinters",
+                    "For opening canned food",
+                    "For picking small locks"
+                ],
+                correctIndex: 1,
+                explanation: "According to the speaker, 'tweezers also come in handy for everything from removing ticks to taking out splinters.'"
+            },
+            {
+                question: "How many trash bags does the speaker suggest throwing into your backpack?",
+                options: [
+                    "A whole roll of trash bags",
+                    "A couple of trash bags",
+                    "Ten heavy-duty garbage bags",
+                    "Just one oversized bag"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker says it is a very good idea to throw 'a couple of trash bags' in your backpack."
+            },
+            {
+                question: "What are the three uses the speaker mentions for trash bags?",
+                options: [
+                    "Covering your backpack in rain, sitting on wet grass, and storing food",
+                    "Dirty laundry, wet items, or garbage",
+                    "Protecting electronics, wrapping shoes, and carrying souvenirs",
+                    "Storing blankets, pillows, and clean shirts"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker recommends trash bags specifically 'for dirty laundry, wet items, or garbage.'"
+            },
+            {
+                question: "Besides what you pack, what else does the speaker say is quite important to consider?",
+                options: [
+                    "The color of your backpack",
+                    "Where you should pack each item inside the backpack",
+                    "How much money you spend on packing cubes",
+                    "Which airline allows carry-on bags"
+                ],
+                correctIndex: 1,
+                explanation: "Speaker B states: 'Aside from what you should pack, it's also quite important to consider where you should pack each item.'"
+            },
+            {
+                question: "What does the speaker describe as extremely frustrating while backpacking?",
+                options: [
+                    "Carrying a backpack up steep stairs",
+                    "Having to dig through your backpack for an item buried at the very bottom",
+                    "Forgetting to lock your hostel locker",
+                    "Waiting in long lines at train stations"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker notes: 'Nothing is quite so frustrating as having to dig through your backpack to retrieve an item that is buried at the very bottom.'"
+            },
+                      {
+                question: "Where should you store items that you need to access frequently?",
+                options: [
+                    "At the very bottom of the main compartment",
+                    "Inside a rolled-up towel",
+                    "In an easily accessible front compartment",
+                    "Wrapped inside a trash bag"
+                ],
+                correctIndex: 2,
+                explanation: "The speaker advises keeping frequently needed items 'in an easily accessible front compartment.'"
+            },
+            {
+                question: "Which three items does the speaker give as examples of things you need to access often?",
+                options: [
+                    "Bandages, tweezers, and toiletries",
+                    "Sunglasses, water bottle, and guidebook",
+                    "Rain jacket, towel, and extra clothes",
+                    "Passport, watch, and smartphone"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker gives three exact examples: 'such as your sunglasses, your water bottle, and your guidebook.'"
+            },
+            {
+                question: "What example of a sentimental, expensive item does the speaker tell you to leave at home?",
+                options: [
+                    "A designer leather jacket",
+                    "An expensive watch your parents bought you for graduation",
+                    "A gold ring from your grandparents",
+                    "A professional DSLR camera"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker asks: 'You know that expensive watch your parents bought you for graduation? Leave it at home.'"
+            },
+            {
+                question: "Besides expensive watches, what else should be left at home?",
+                options: [
+                    "All guidebooks and paper maps",
+                    "All expensive jewelry and equipment",
+                    "All cotton clothing",
+                    "All first aid supplies"
+                ],
+                correctIndex: 1,
+                explanation: "Right after mentioning the graduation watch, the speaker adds: 'The same thing goes for all expensive jewelry and equipment.'"
+            },
+            {
+                question: "Why does the speaker advise against bringing expensive items on a backpacking trip?",
+                options: [
+                    "Customs officers will confiscate them at the border",
+                    "They make your backpack too heavy to lift",
+                    "Things have a way of getting lost, stolen, or broken",
+                    "Hostels strictly ban valuable items"
+                ],
+                correctIndex: 2,
+                explanation: "The speaker explains: 'Unfortunately, things have a way of getting lost, stolen, or broken when you're backpacking.'"
+            },
+            {
+                question: "What is the speaker's final rule regarding what items you should take with you?",
+                options: [
+                    "Only take brand-new items",
+                    "Only take items you won't be horrified or heartbroken to lose",
+                    "Only take items that fit in your pockets",
+                    "Only take items insured by your travel agency"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker concludes with: 'So only take items you won't be horrified or heartbroken to lose.'"
+            },
+                      {
+                question: "Which of the following items is NOT recommended by the speaker?",
+                options: [
+                    "A fast drying towel",
+                    "Tweezers",
+                    "A pair of expensive boots",
+                    "A guidebook"
+                ],
+                correctIndex: 2,
+                explanation: "The speaker warns against packing expensive boots, whereas a fast drying towel, tweezers, and a guidebook are all recommended."
+            },
+            {
+                question: "Which of the following items DOES the speaker recommend bringing?",
+                options: [
+                    "A whole box of bandages",
+                    "A light rain jacket",
+                    "A smartphone",
+                    "Expensive jewelry"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker recommends bringing a light rain jacket, while advising against a smartphone, expensive jewelry, or a whole box of bandages."
+            },
+            {
+                question: "What category of supplies do bandages and tweezers belong to in the speaker's talk?",
+                options: [
+                    "Toiletries",
+                    "First aid equipment",
+                    "Front-compartment accessories",
+                    "Clothing essentials"
+                ],
+                correctIndex: 1,
+                explanation: "After mentioning 'some first aid equipment,' the speaker immediately elaborates on packing bandages and tweezers."
+            },
+            {
+                question: "If you initially pack 20 items into your backpack, what would the speaker's tip suggest you do?",
+                options: [
+                    "Add 10 more items just in case",
+                    "Take out 10 items (half of what you packed)",
+                    "Move all 20 items to the front pocket",
+                    "Put all 20 items inside trash bags"
+                ],
+                correctIndex: 1,
+                explanation: "The tip states to pack everything you think you need and then 'take out half of what you've packed' (half of 20 is 10)."
+            },
+            {
+                question: "Why should your water bottle be kept in the front compartment?",
+                options: [
+                    "To prevent it from leaking onto your clothes",
+                    "Because it is an item you will need to access often",
+                    "Because security checks require it there",
+                    "To balance the weight of your boots"
+                ],
+                correctIndex: 1,
+                explanation: "The speaker groups the water bottle with sunglasses and a guidebook as 'items which you will need to access often.'"
+            },
+            {
+                question: "What is the overall attitude of the speaker toward backpacking gear?",
+                options: [
+                    "Practical, minimalist, and cautious about valuables",
+                    "Luxurious and focused on high-tech gadgets",
+                    "Carefree and unconcerned about organization",
+                    "Strict about bringing heavy outdoor survival gear"
+                ],
+                correctIndex: 0,
+                explanation: "Throughout the passage, the speaker emphasizes packing light, organizing items logically, and leaving expensive valuables at home."
+            }
+        ];
+              /* =========================================================================
+           2. حالة التطبيق وعناصر الواجهة (State & DOM Elements)
+           ========================================================================= */
+
+        let currentQuestions = [];
+        let isAiMode = false;
+        let isSubmitted = false;
+
+        const audioEl = document.getElementById("audioElement");
+        const playPauseBtn = document.getElementById("playPauseBtn");
+        const playIcon = document.getElementById("playIcon");
+        const pauseIcon = document.getElementById("pauseIcon");
+        const seekBar = document.getElementById("seekBar");
+        const currentTimeEl = document.getElementById("currentTime");
+        const totalDurationEl = document.getElementById("totalDuration");
+        const speedButtons = document.querySelectorAll(".speed-btn");
+
+        const modeBadge = document.getElementById("modeBadge");
+        const modeBadgeText = document.getElementById("modeBadgeText");
+        const loaderBox = document.getElementById("loaderBox");
+        const loaderText = document.getElementById("loaderText");
+        const questionsContainer = document.getElementById("questionsContainer");
+        const quizForm = document.getElementById("quizForm");
+        const submitQuizBtn = document.getElementById("submitQuizBtn");
+        const retryQuizBtn = document.getElementById("retryQuizBtn");
+        const newQuestionsBtn = document.getElementById("newQuestionsBtn");
+        const validationAlert = document.getElementById("validationAlert");
+        const scoreBanner = document.getElementById("scoreBanner");
+
+        /* =========================================================================
+           3. إعداد المشغل الصوتي المخصص (Custom Audio Player Logic)
+           ========================================================================= */
+
+        function formatTime(seconds) {
+            if (isNaN(seconds) || !isFinite(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+        }
+
+        function initAudioPlayer() {
+            audioEl.src = AUDIO_URL;
+
+            audioEl.addEventListener("loadedmetadata", () => {
+                seekBar.max = audioEl.duration || 100;
+                totalDurationEl.textContent = formatTime(audioEl.duration);
+            });
+
+            audioEl.addEventListener("timeupdate", () => {
+                if (!isNaN(audioEl.duration)) {
+                    seekBar.value = audioEl.currentTime;
+                    currentTimeEl.textContent = formatTime(audioEl.currentTime);
+                }
+            });
+
+            audioEl.addEventListener("ended", () => {
+                playIcon.style.display = "block";
+                pauseIcon.style.display = "none";
+            });
+
+            playPauseBtn.addEventListener("click", () => {
+                if (audioEl.paused) {
+                    audioEl.play().then(() => {
+                        playIcon.style.display = "none";
+                        pauseIcon.style.display = "block";
+                    }).catch(() => {
+                        // Ignore autoplay/missing audio errors gracefully
+                    });
+                } else {
+                    audioEl.pause();
+                    playIcon.style.display = "block";
+                    pauseIcon.style.display = "none";
+                }
+            });
+
+            seekBar.addEventListener("input", () => {
+                audioEl.currentTime = parseFloat(seekBar.value);
+                currentTimeEl.textContent = formatTime(audioEl.currentTime);
+            });
+
+            speedButtons.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    speedButtons.forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    audioEl.playbackRate = parseFloat(btn.dataset.speed);
+                });
+            });
+        }
+
+        /* =========================================================================
+           4. تحديث مؤشر الوضع (AI Mode vs Fallback Mode)
+           ========================================================================= */
+
+        function updateModeIndicator(aiActive) {
+            isAiMode = aiActive;
+            if (aiActive) {
+                modeBadge.className = "mode-badge ai-mode";
+                modeBadgeText.textContent = "✨ مدعوم بالذكاء الاصطناعي (Gemini AI)";
+            } else {
+                modeBadge.className = "mode-badge fallback-mode";
+                modeBadgeText.textContent = "📚 وضع البنك الاحتياطي النموذجي";
+            }
+        }
+              /* =========================================================================
+           5. توليد الأسئلة عبر Gemini API أو النظام الاحتياطي الذكي
+           ========================================================================= */
+
+        function getRandomFallbackQuestions(count = 10) {
+            const shuffled = [...FALLBACK_QUESTIONS];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled.slice(0, Math.min(count, shuffled.length));
+        }
+
+        async function fetchQuestionsFromGemini() {
+            const apiKey = (GEMINI_API_KEY || "").trim();
+            if (!apiKey) {
+                throw new Error("No API Key");
+            }
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const prompt = `Based strictly on the following English listening transcript, generate 10 unique, varied, and high-quality multiple-choice comprehension questions (4 options each).
+Return ONLY a valid JSON array of 10 objects with this exact schema:
+[
+  {
+    "question": "Question text in English",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "correctIndex": 0,
+    "explanation": "Clear explanation in English referencing the transcript"
+  }
+]
+
+Transcript:
+${TRANSCRIPT_TEXT}`;
+
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        temperature: 0.7
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`API HTTP Error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) {
+                throw new Error("Empty Gemini response");
+            }
+
+            const parsed = JSON.parse(rawText);
+            if (!Array.isArray(parsed) || parsed.length < 10) {
+                throw new Error("Invalid question array structure");
+            }
+
+            return parsed.slice(0, 10).map(item => {
+                if (
+                    typeof item.question !== "string" ||
+                    !Array.isArray(item.options) ||
+                    item.options.length !== 4 ||
+                    typeof item.correctIndex !== "number" ||
+                    item.correctIndex < 0 ||
+                    item.correctIndex > 3
+                ) {
+                    throw new Error("Malformed question item");
+                }
+                return {
+                    question: item.question,
+                    options: item.options,
+                    correctIndex: item.correctIndex,
+                    explanation: item.explanation || "Based on the details mentioned in the audio transcript."
+                };
+            });
+        }
+
+        async function loadQuiz() {
+            isSubmitted = false;
+            scoreBanner.style.display = "none";
+            validationAlert.style.display = "none";
+            submitQuizBtn.style.display = "inline-flex";
+            submitQuizBtn.disabled = false;
+            retryQuizBtn.style.display = "none";
+            newQuestionsBtn.disabled = true;
+            questionsContainer.innerHTML = "";
+            loaderText.textContent = "جاري تحضير 10 أسئلة تفاعلية جديدة...";
+            loaderBox.style.display = "flex";
+
+            try {
+                const aiQuestions = await fetchQuestionsFromGemini();
+                currentQuestions = aiQuestions;
+                updateModeIndicator(true);
+            } catch (err) {
+                currentQuestions = getRandomFallbackQuestions(10);
+                updateModeIndicator(false);
+            } finally {
+                loaderBox.style.display = "none";
+                newQuestionsBtn.disabled = false;
+                renderQuestions(currentQuestions);
+            }
+        }
+
+        /* =========================================================================
+           6. عرض الأسئلة في الواجهة (بدون إظهار الإجابات أثناء الحل)
+           ========================================================================= */
+
+        function renderQuestions(questions) {
+            const letters = ["A", "B", "C", "D"];
+            questionsContainer.innerHTML = "";
+
+            questions.forEach((q, qIndex) => {
+                const card = document.createElement("div");
+                card.className = "question-card";
+                card.id = `question-card-${qIndex}`;
+
+                const optionsHtml = q.options.map((optText, optIndex) => `
+                    <label class="option-label" id="opt-label-${qIndex}-${optIndex}">
+                        <input type="radio" name="q_${qIndex}" value="${optIndex}">
+                        <span class="option-letter">${letters[optIndex]}.</span>
+                        <span class="option-text">${escapeHtml(optText)}</span>
+                    </label>
+                `).join("");
+
+                card.innerHTML = `
+                    <div class="question-header">
+                        <div class="q-num">${qIndex + 1}</div>
+                        <div class="q-text">${escapeHtml(q.question)}</div>
+                    </div>
+                    <div class="options-grid">
+                        ${optionsHtml}
+                    </div>
+                    <div id="explanation-${qIndex}" class="explanation-box" style="display: none;"></div>
+                `;
+
+                questionsContainer.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+              /* =========================================================================
+           7. تصحيح الاختبار وعرض النتائج والشرح المفصل
+           ========================================================================= */
+
+        async function gradeWithGemini(userAnswers) {
+            const apiKey = (GEMINI_API_KEY || "").trim();
+            if (!apiKey || !isAiMode) {
+                throw new Error("Fallback grading");
+            }
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const reviewPayload = currentQuestions.map((q, idx) => ({
+                questionIndex: idx,
+                question: q.question,
+                options: q.options,
+                correctIndex: q.correctIndex,
+                userSelectedIndex: userAnswers[idx],
+                userSelectedText: q.options[userAnswers[idx]]
+            }));
+
+            const prompt = `You are an encouraging English teacher grading a student's listening comprehension quiz.
+Review the student's answers against the transcript and provide a personalized, clear explanation for each question (explaining why their answer is right or why the correct answer is right based on the transcript).
+Return ONLY a valid JSON array of 10 objects in the exact same order:
+[
+  {
+    "questionIndex": 0,
+    "explanation": "Personalized explanation in English (and brief helpful Arabic note if useful) referencing the transcript"
+  }
+]
+
+Transcript:
+${TRANSCRIPT_TEXT}
+
+Quiz & Student Answers:
+${JSON.stringify(reviewPayload)}`;
+
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        temperature: 0.4
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Gemini grading failed");
+            }
+
+            const data = await response.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            const parsed = JSON.parse(rawText);
+
+            if (!Array.isArray(parsed) || parsed.length !== currentQuestions.length) {
+                throw new Error("Invalid grading format");
+            }
+
+            return parsed.map((item, idx) => item.explanation || currentQuestions[idx].explanation);
+        }
+
+        async function handleQuizSubmission(e) {
+            e.preventDefault();
+            if (isSubmitted) return;
+
+            // Collect user answers & validate all answered
+            const userAnswers = [];
+            for (let i = 0; i < currentQuestions.length; i++) {
+                const selected = document.querySelector(`input[name="q_${i}"]:checked`);
+                if (!selected) {
+                    validationAlert.style.display = "block";
+                    document.getElementById(`question-card-${i}`).scrollIntoView({ behavior: "smooth", block: "center" });
+                    return;
+                }
+                userAnswers.push(parseInt(selected.value, 10));
+            }
+
+            validationAlert.style.display = "none";
+            submitQuizBtn.disabled = true;
+            newQuestionsBtn.disabled = true;
+
+            let explanations = currentQuestions.map(q => q.explanation);
+
+            // If in AI mode, ask Gemini for personalized explanations; fallback gracefully on error
+            if (isAiMode) {
+                loaderText.textContent = "جاري تصحيح إجاباتك وتحليلها عبر Gemini AI...";
+                loaderBox.style.display = "flex";
+                try {
+                    explanations = await gradeWithGemini(userAnswers);
+                } catch (err) {
+                    // Fallback to stored model explanations seamlessly
+                    updateModeIndicator(false);
+                } finally {
+                    loaderBox.style.display = "none";
+                }
+            }
+
+            isSubmitted = true;
+            newQuestionsBtn.disabled = false;
+            submitQuizBtn.style.display = "none";
+            retryQuizBtn.style.display = "inline-flex";
+
+            let correctCount = 0;
+            const letters = ["A", "B", "C", "D"];
+
+            currentQuestions.forEach((q, idx) => {
+                const userChoice = userAnswers[idx];
+                const isCorrect = userChoice === q.correctIndex;
+                if (isCorrect) correctCount++;
+
+                const card = document.getElementById(`question-card-${idx}`);
+                card.classList.add(isCorrect ? "card-correct" : "card-wrong");
+
+                // Disable inputs and highlight correct/wrong options
+                q.options.forEach((_, optIdx) => {
+                    const label = document.getElementById(`opt-label-${idx}-${optIdx}`);
+                    const radio = label.querySelector("input");
+                    radio.disabled = true;
+                    label.classList.add("disabled-opt");
+
+                    if (optIdx === q.correctIndex) {
+                        label.classList.add("opt-correct-answer");
+                    } else if (optIdx === userChoice && !isCorrect) {
+                        label.classList.add("opt-wrong-selected");
+                    }
+                });
+
+                // Render Explanation Box
+                const expBox = document.getElementById(`explanation-${idx}`);
+                expBox.className = `explanation-box ${isCorrect ? "exp-correct" : "exp-wrong"}`;
+                expBox.style.display = "block";
+
+                const statusBadge = isCorrect
+                    ? `<span style="color: var(--success);">✅ إجابة صحيحة (Correct)</span>`
+                    : `<span style="color: var(--danger);">❌ إجابة خاطئة (Incorrect)</span>`;
+
+                expBox.innerHTML = `
+                    <div class="exp-status-header">
+                        ${statusBadge}
+                    </div>
+                    <div class="exp-correct-line">
+                        Correct Answer: <strong>${letters[q.correctIndex]}. ${escapeHtml(q.options[q.correctIndex])}</strong>
+                    </div>
+                    <div class="exp-detail">
+                        <strong>Explanation:</strong> ${escapeHtml(explanations[idx])}
+                    </div>
+                `;
+            });
+
+            // Display Final Score Banner
+            const total = currentQuestions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+            document.getElementById("scoreFraction").textContent = `${correctCount} / ${total}`;
+            document.getElementById("scorePercentage").textContent = `${percentage}%`;
+
+            let msgAr = "";
+            let msgEn = "";
+            if (percentage >= 90) {
+                msgAr = "أداء استثنائي وممتاز! مهارة الاستماع لديك رائعة جداً.";
+                msgEn = "Outstanding work! Your English listening comprehension is top-notch.";
+            } else if (percentage >= 70) {
+                msgAr = "عمل رائع! نتيجتك جيدة جداً، استمر في التقدم.";
+                msgEn = "Great job! You understood most of the key details in the conversation.";
+            } else if (percentage >= 50) {
+                msgAr = "محاولة جيدة! راجع الشرح أسفل كل سؤال واستمع للمقطع مرة أخرى.";
+                msgEn = "Good effort! Review the explanations below and listen to the audio again.";
+            } else {
+                msgAr = "لا بأس، الاستماع يحتاج إلى تدريب! استمع ببطء (0.75x) وحاول مجدداً.";
+                msgEn = "Keep practicing! Try using the 0.75x playback speed and take the quiz again.";
+            }
+
+            document.getElementById("scoreMessageAr").textContent = msgAr;
+            document.getElementById("scoreMessageEn").textContent = msgEn;
+            scoreBanner.style.display = "block";
+            scoreBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        /* =========================================================================
+           8. ربط الأحداث وتشغيل التطبيق (Event Listeners & Init)
+           ========================================================================= */
+
+        quizForm.addEventListener("submit", handleQuizSubmission);
+        newQuestionsBtn.addEventListener("click", loadQuiz);
+        retryQuizBtn.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            loadQuiz();
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            initAudioPlayer();
+            loadQuiz();
+        });
+    </script>
+</body>
+</html>
